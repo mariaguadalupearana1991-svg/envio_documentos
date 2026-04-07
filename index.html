@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Envío de documentos — Quálitas</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple-light: #EEEDFE;
+      --purple-mid: #7F77DD;
+      --purple-strong: #534AB7;
+      --purple-dark: #3C3489;
+      --teal-light: #E1F5EE;
+      --teal-mid: #1D9E75;
+      --teal-dark: #085041;
+      --red-light: #FCEBEB;
+      --red-mid: #E24B4A;
+      --red-dark: #A32D2D;
+      --bg: #F7F6F2;
+      --card: #FFFFFF;
+      --text: #1A1A1A;
+      --text-muted: #6B6B6B;
+      --border: rgba(0,0,0,0.10);
+      --border-focus: #7F77DD;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--purple-strong);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-mark svg { display: block; }
+
+    .logo-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .logo-text span {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .field { margin-bottom: 1.25rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .toggle-row { display: flex; gap: 6px; }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #F7F6F2;
+      color: var(--text-muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .toggle-btn.active {
+      background: var(--purple-light);
+      border-color: var(--purple-mid);
+      color: var(--purple-dark);
+      font-weight: 500;
+    }
+
+    .num-wrap { position: relative; }
+
+    .num-input {
+      width: 100%;
+      padding: 11px 14px;
+      padding-right: 64px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #F7F6F2;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .num-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--purple-light);
+      background: #fff;
+    }
+
+    .num-input.error { border-color: var(--red-mid); }
+    .num-input.ok { border-color: var(--teal-mid); }
+
+    .num-badge {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      pointer-events: none;
+      transition: all 0.15s;
+    }
+
+    .num-badge.ok { color: var(--teal-mid); border-color: var(--teal-mid); background: var(--teal-light); }
+    .num-badge.err { color: var(--red-mid); border-color: var(--red-mid); background: var(--red-light); }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .hint.ok { color: var(--teal-mid); }
+    .hint.err { color: var(--red-mid); }
+
+    .drop-zone {
+      border: 0.5px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      background: #F7F6F2;
+      transition: all 0.15s;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--purple-mid);
+      background: var(--purple-light);
+    }
+
+    .drop-icon {
+      width: 36px;
+      height: 36px;
+      background: #ECEAE4;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      transition: background 0.15s;
+    }
+
+    .drop-zone:hover .drop-icon, .drop-zone.drag-over .drop-icon {
+      background: var(--purple-mid);
+    }
+
+    .drop-zone:hover .drop-icon svg path, .drop-zone.drag-over .drop-icon svg path {
+      stroke: #fff;
+    }
+
+    .drop-main { font-size: 14px; color: var(--text); font-weight: 500; margin-bottom: 3px; }
+    .drop-sub { font-size: 12px; color: var(--text-muted); }
+    .drop-link { color: var(--purple-strong); }
+
+    .file-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--teal-light);
+      border: 0.5px solid #9FE1CB;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 8px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .file-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--teal-mid);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-name { font-size: 13px; color: var(--teal-dark); font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-size { font-size: 12px; color: var(--teal-mid); flex-shrink: 0; }
+    .file-remove { cursor: pointer; color: var(--teal-mid); font-size: 18px; line-height: 1; flex-shrink: 0; padding: 0 2px; }
+    .file-remove:hover { color: var(--red-mid); }
+
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #F7F6F2;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      outline: none;
+      resize: vertical;
+      min-height: 80px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--purple-light);
+      background: #fff;
+    }
+
+    .send-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--purple-strong);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: -0.01em;
+    }
+
+    .send-btn:hover { background: var(--purple-dark); }
+    .send-btn:active { transform: scale(0.99); }
+
+    .send-btn:disabled {
+      background: #E0DEDB;
+      color: #AAA9A5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .success-box {
+      display: none;
+      background: var(--teal-light);
+      border: 0.5px solid #9FE1CB;
+      border-radius: var(--radius);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .success-check {
+      width: 48px;
+      height: 48px;
+      background: var(--teal-mid);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+    }
+
+    .success-title { font-size: 17px; font-weight: 500; color: var(--teal-dark); margin-bottom: 6px; }
+    .success-msg { font-size: 13px; color: var(--teal-mid); line-height: 1.5; margin-bottom: 12px; }
+
+    .dest-tag {
+      display: inline-block;
+      background: #fff;
+      border: 0.5px solid #9FE1CB;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--teal-dark);
+      margin-bottom: 1rem;
+    }
+
+    .reset-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: 0.5px solid #9FE1CB;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--teal-dark);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .reset-btn:hover { background: rgba(255,255,255,0.6); }
+
+    .footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    #fileInput { display: none; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1A1A1A;
+        --card: #242424;
+        --text: #F0EFE9;
+        --text-muted: #888884;
+        --border: rgba(255,255,255,0.10);
+      }
+      .num-input, .toggle-btn, .drop-zone, textarea { background: #2E2E2E; color: var(--text); }
+      .num-badge { background: #2E2E2E; }
+      .toggle-btn.active { background: #2E2A5C; border-color: var(--purple-mid); color: #AFA9EC; }
+      .drop-icon { background: #333; }
+      .dest-tag { background: #1F3530; border-color: #2D6A57; color: #9FE1CB; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo-row">
+      <div class="logo-mark">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M3 14L9 4L15 14H3Z" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <div class="logo-text">Quálitas <span>/ Documentos</span></div>
+    </div>
+    <h1>Envío de documentos</h1>
+    <p class="subtitle">Selecciona el tipo, ingresa el número y adjunta el archivo.</p>
+  </div>
+
+  <div class="card">
+
+    <div class="field">
+      <label>Tipo de número</label>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="btnReporte" onclick="setTipo('reporte')">Reporte</button>
+        <button class="toggle-btn" id="btnBitacora" onclick="setTipo('bitacora')">Bitácora</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="numLabel">Número de reporte</label>
+      <div class="num-wrap">
+        <input type="text" class="num-input" id="numInput" maxlength="11" placeholder="00000000000" inputmode="numeric" autocomplete="off" oninput="validarNumero()" />
+        <span class="num-badge" id="numBadge">0/11</span>
+      </div>
+      <p class="hint" id="numHint">Ingresa exactamente 11 dígitos</p>
+    </div>
+
+    <div class="field">
+      <label>Documento adjunto <span style="font-weight:400;text-transform:none;font-size:11px;">(opcional)</span></label>
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+        <div class="drop-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 10V3M8 3L5.5 5.5M8 3L10.5 5.5" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 11V13.5C2 13.8 2.2 14 2.5 14H13.5C13.8 14 14 13.8 14 13.5V11" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="drop-main">Toca para seleccionar archivo</p>
+        <p class="drop-sub">PDF, Word, Excel, imagen — <span class="drop-link">examinar</span></p>
+      </div>
+      <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xlsx,.xls" onchange="archivoSeleccionado(event)" />
+      <div id="fileList"></div>
+    </div>
+
+    <div class="field">
+      <label>Observaciones <span style="font-weight:400;text-transform:none;font-size:11px;">(opcional)</span></label>
+      <textarea id="obsInput" placeholder="Notas o comentarios adicionales..."></textarea>
+    </div>
+
+    <button class="send-btn" id="sendBtn" onclick="generarCorreo()" disabled>Preparar correo</button>
+  </div>
+
+  <div class="success-box" id="successBox">
+    <div class="success-check">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M5 11L9 15L17 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <p class="success-title" id="successTitle">¡Listo para enviar!</p>
+    <p class="success-msg" id="successMsg"></p>
+    <div class="dest-tag">ordenes@qualitas.com.mx</div>
+    <button class="reset-btn" onclick="resetForm()">Enviar otro documento</button>
+  </div>
+
+  <p class="footer">Los datos se envían directamente desde tu app de correo.</p>
+
+</div>
+
+<script>
+  let tipo = 'reporte';
+  let archivoActual = null;
+
+  function setTipo(t) {
+    tipo = t;
+    document.getElementById('btnReporte').classList.toggle('active', t === 'reporte');
+    document.getElementById('btnBitacora').classList.toggle('active', t === 'bitacora');
+    const maxLen = t === 'reporte' ? 11 : 9;
+    const input = document.getElementById('numInput');
+    input.maxLength = maxLen;
+    input.placeholder = t === 'reporte' ? '00000000000' : '000000000';
+    document.getElementById('numLabel').textContent = t === 'reporte' ? 'Número de reporte' : 'Número de bitácora';
+    input.value = '';
+    input.className = 'num-input';
+    document.getElementById('numBadge').textContent = '0/' + maxLen;
+    document.getElementById('numBadge').className = 'num-badge';
+    document.getElementById('numHint').textContent = 'Ingresa exactamente ' + maxLen + ' dígitos';
+    document.getElementById('numHint').className = 'hint';
+    actualizarBoton();
+  }
+
+  function validarNumero() {
+    const input = document.getElementById('numInput');
+    const maxLen = tipo === 'reporte' ? 11 : 9;
+    input.value = input.value.replace(/\D/g, '').slice(0, maxLen);
+    const len = input.value.length;
+    const badge = document.getElementById('numBadge');
+    const hint = document.getElementById('numHint');
+    badge.textContent = len + '/' + maxLen;
+    if (len === 0) {
+      input.className = 'num-input';
+      badge.className = 'num-badge';
+      hint.textContent = 'Ingresa exactamente ' + maxLen + ' dígitos';
+      hint.className = 'hint';
+    } else if (len < maxLen) {
+      input.className = 'num-input error';
+      badge.className = 'num-badge err';
+      hint.textContent = 'Faltan ' + (maxLen - len) + ' dígito(s)';
+      hint.className = 'hint err';
+    } else {
+      input.className = 'num-input ok';
+      badge.className = 'num-badge ok';
+      hint.textContent = '✓ Número completo';
+      hint.className = 'hint ok';
+    }
+    actualizarBoton();
+  }
+
+  function actualizarBoton() {
+    const maxLen = tipo === 'reporte' ? 11 : 9;
+    document.getElementById('sendBtn').disabled = document.getElementById('numInput').value.length !== maxLen;
+  }
+
+  function archivoSeleccionado(e) { if (e.target.files[0]) mostrarArchivo(e.target.files[0]); }
+
+  function mostrarArchivo(file) {
+    archivoActual = file;
+    const size = file.size > 1048576 ? (file.size/1048576).toFixed(1)+' MB' : Math.round(file.size/1024)+' KB';
+    document.getElementById('fileList').innerHTML =
+      '<div class="file-pill"><div class="file-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="1" width="8" height="11" rx="1" stroke="white" stroke-width="1.2"/><path d="M5 5h4M5 7.5h4M5 10h2" stroke="white" stroke-width="1" stroke-linecap="round"/></svg></div><span class="file-name">' + file.name + '</span><span class="file-size">' + size + '</span><span class="file-remove" onclick="quitarArchivo()">×</span></div>';
+  }
+
+  function quitarArchivo() {
+    archivoActual = null;
+    document.getElementById('fileList').innerHTML = '';
+    document.getElementById('fileInput').value = '';
+  }
+
+  function dragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('drag-over'); }
+  function dragLeave() { document.getElementById('dropZone').classList.remove('drag-over'); }
+  function dropFile(e) {
+    e.preventDefault();
+    document.getElementById('dropZone').classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) mostrarArchivo(e.dataTransfer.files[0]);
+  }
+
+  function generarCorreo() {
+    const num = document.getElementById('numInput').value;
+    const obs = document.getElementById('obsInput').value.trim();
+    const tipoLabel = tipo === 'reporte' ? 'Reporte' : 'Bitácora';
+    let cuerpo = tipoLabel + ': ' + num;
+    if (archivoActual) cuerpo += '\nArchivo: ' + archivoActual.name;
+    if (obs) cuerpo += '\n\nObservaciones:\n' + obs;
+    window.location.href = 'mailto:ordenes@qualitas.com.mx?subject=' + encodeURIComponent(num) + '&body=' + encodeURIComponent(cuerpo);
+    document.getElementById('successTitle').textContent = tipoLabel + ' ' + num;
+    document.getElementById('successMsg').textContent = archivoActual
+      ? 'Se abrió tu app de correo. El asunto ya está configurado. Recuerda adjuntar: ' + archivoActual.name
+      : 'Se abrió tu app de correo con el asunto ' + num + ' listo.';
+    document.getElementById('successBox').style.display = 'block';
+    document.getElementById('sendBtn').closest('.card').style.display = 'none';
+  }
+
+  function resetForm() {
+    document.getElementById('numInput').value = '';
+    document.getElementById('obsInput').value = '';
+    quitarArchivo();
+    setTipo('reporte');
+    document.getElementById('successBox').style.display = 'none';
+    document.getElementById('sendBtn').closest('.card').style.display = 'block';
+  }
+</script>
+</body>
+</html>
